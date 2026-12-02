@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package io.github.gsswain.demo.proto;
+
+option java_multiple_files = true;
+option java_package = "io.github.gsswain.demo.proto";
+option java_outer_classname = "ItemProtos";
+
+message ItemMessage {
+  string id = 1;
+  string name = 2;
+  int64 price_cents = 3;
+}

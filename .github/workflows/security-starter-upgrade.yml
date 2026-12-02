@@ -1,0 +1,120 @@
+name: Security-Driven Starter Auto-Upgrade
+
+on:
+  # Pull subscription: poll upstream starter releases every 6 hours
+  schedule:
+    - cron: "0 */6 * * *"
+  # Push subscription: instant trigger if upstream release.yml sends repository_dispatch
+  repository_dispatch:
+    types: [starter-release]
+  # Manual trigger for testing or immediate check against a specific release
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Optional starter version to evaluate (default: latest release)"
+        required: false
+        type: string
+        default: ""
+      auto_merge:
+        description: "Enable squash auto-merge on the security upgrade PR"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+concurrency:
+  group: security-starter-upgrade
+  cancel-in-progress: false
+
+env:
+  JAVA_VERSION: "25"
+  TRIVY_VERSION: "0.76.2"
+  UPSTREAM_REPO: "GSSwain/gsswain-springboot-starters"
+
+jobs:
+  evaluate-and-upgrade:
+    name: Evaluate Starter Release for Impacting Vulnerability Fixes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Trivy v0.76.2 & warm vulnerability DB
+        env:
+          TRIVY_VER: ${{ env.TRIVY_VERSION }}
+        run: |
+          curl -sfL "https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh" \
+            | sh -s -- -b /usr/local/bin "v${TRIVY_VER}"
+          trivy --version
+          trivy image --download-db-only
+
+      - name: Evaluate whether candidate release fixes a vulnerability impacting this app
+        id: eval
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPATCH_VERSION: ${{ github.event.client_payload.version }}
+          INPUT_VERSION: ${{ inputs.target_version }}
+        run: |
+          TARGET="${INPUT_VERSION:-${DISPATCH_VERSION}}"
+          ARGS=(--upstream-repo "${UPSTREAM_REPO}" --report-file security-upgrade-report.md)
+          if [[ -n "${TARGET}" ]]; then
+            ARGS+=(--target-version "${TARGET}")
+          fi
+          bash .github/scripts/check-security-upgrade.sh "${ARGS[@]}"
+          cat security-upgrade-report.md >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Verify full qualityCheck on upgraded starter version
+        if: steps.eval.outputs.should_upgrade == 'true'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          ./gradlew qualityCheck -Pspringboot.trivy.required=true --stacktrace
+
+      - name: Open security upgrade PR (and enable auto-merge)
+        if: steps.eval.outputs.should_upgrade == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_VER: ${{ steps.eval.outputs.current_version }}
+          TARGET_VER: ${{ steps.eval.outputs.target_version }}
+          AUTO_MERGE: ${{ github.event_name == 'workflow_dispatch' && inputs.auto_merge || 'true' }}
+        run: |
+          BRANCH="security/starter-upgrade-${TARGET_VER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${BRANCH}"
+          git add build.gradle.kts
+          git commit -m "fix(security): upgrade springboot starters ${CURRENT_VER} -> ${TARGET_VER}"
+          git push --force-with-lease origin "${BRANCH}"
+
+          EXISTING_PR="$(gh pr list --head "${BRANCH}" --state open --json url --jq '.[0].url // empty')"
+          if [[ -n "${EXISTING_PR}" ]]; then
+            gh pr edit "${EXISTING_PR}" --body-file security-upgrade-report.md
+            PR_URL="${EXISTING_PR}"
+          else
+            PR_URL="$(gh pr create \
+              --base main \
+              --head "${BRANCH}" \
+              --title "fix(security): upgrade springboot starters to ${TARGET_VER}" \
+              --body-file security-upgrade-report.md)"
+          fi
+
+          if [[ "${AUTO_MERGE}" == "true" ]]; then
+            gh pr merge --auto --squash "${PR_URL}" || echo "::warning::Enable 'Allow auto-merge' in repo settings to auto-merge security upgrade PRs."
+          fi
