@@ -1,6 +1,6 @@
 # custom-springboot-starter-web-redis-demo
 
-Standalone external consumer application demonstrating **single-version** usage of [`gsswain-springboot-starters`](https://github.com/GSSwain/gsswain-springboot-starters) with **`springboot-starter-web`** and **`springboot-starter-redis`**.
+Standalone external consumer application demonstrating **single-version** usage of [`custom-springboot-starters`](https://github.com/GSSwain/custom-springboot-starters) with **`springboot-starter-web`** and **`springboot-starter-redis`**.
 
 ## Highlights
 

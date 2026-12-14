@@ -33,7 +33,7 @@ concurrency:
 env:
   JAVA_VERSION: "25"
   TRIVY_VERSION: "0.76.2"
-  UPSTREAM_REPO: "GSSwain/gsswain-springboot-starters"
+  UPSTREAM_REPO: "GSSwain/custom-springboot-starters"
 
 jobs:
   evaluate-and-upgrade:

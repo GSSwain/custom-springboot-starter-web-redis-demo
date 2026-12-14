@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Deterministically evaluates whether a newer gsswain-springboot-starters release
+# Deterministically evaluates whether a newer custom-springboot-starters release
 # should trigger an automatic self-upgrade of this consumer app:
 #   1. The new version fixes a vulnerability (CVE), AND
 #   2. THIS consumer app is impacted by that vulnerability (present in this app's
 #      resolved CycloneDX SBOM on the current version and absent on the candidate).
 
-UPSTREAM_REPO="${UPSTREAM_REPO:-GSSwain/gsswain-springboot-starters}"
+UPSTREAM_REPO="${UPSTREAM_REPO:-GSSwain/custom-springboot-starters}"
 TARGET_VERSION=""
 SEVERITIES="${TRIVY_SEVERITIES:-MEDIUM,HIGH,CRITICAL}"
 REPORT_FILE="security-upgrade-report.md"
@@ -20,7 +20,7 @@ Usage: check-security-upgrade.sh [options]
 
 Options:
   --target-version <ver>   Specific starter release version to evaluate (default: latest GitHub Release)
-  --upstream-repo <o/r>    Upstream starter repo (default: GSSwain/gsswain-springboot-starters)
+  --upstream-repo <o/r>    Upstream starter repo (default: GSSwain/custom-springboot-starters)
   --severities <list>      Trivy severities to consider (default: MEDIUM,HIGH,CRITICAL)
   --report-file <path>     Markdown report output path (default: security-upgrade-report.md)
   --dry-run                Always restore build.gradle.kts after evaluation
