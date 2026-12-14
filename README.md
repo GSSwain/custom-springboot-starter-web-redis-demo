@@ -1,10 +1,10 @@
 # custom-springboot-starter-web-redis-demo
 
-Standalone external consumer application demonstrating **single-version** usage of [`gsswain-springboot-starters`](https://github.com/GSSwain/gsswain-springboot-starters) with **`springboot-starter-web`** and **`springboot-starter-redis`**.
+Standalone external consumer application demonstrating **single-version** usage of [`custom-springboot-starters`](https://github.com/GSSwain/custom-springboot-starters) with **`springboot-starter-web`** and **`springboot-starter-redis`**.
 
 ## Highlights
 
-- **Single version in `build.gradle.kts`:** Only `id("io.github.gsswain.starters.spring-boot-app") version "4.2.0.9.20261202"` declares a version. Zero versions on `springboot-starter-web`, `springboot-starter-redis`, `springboot-starter-web-test`, `springboot-starter-redis-test`, or Protobuf (`springboot-starter-core`, `springboot-starters-bom`, and `com.google.protobuf` when `src/main/proto` is present are wired automatically).
+- **Single version in `build.gradle.kts`:** Only `id("io.github.gsswain.starters.spring-boot-app") version "4.2.0.15.20261214"` declares a version. Zero versions on `springboot-starter-web`, `springboot-starter-redis`, `springboot-starter-web-test`, `springboot-starter-redis-test`, or Protobuf (`springboot-starter-core`, `springboot-starters-bom`, and `com.google.protobuf` when `src/main/proto` is present are wired automatically).
 - **Zero exposed version catalog:** Consumers never import or know about the monorepo's internal `libs.versions.toml`.
 - **Out-of-the-box defaults:** HTTP/2 (`h2c`), dual JSON (Jackson 3) + binary Protocol Buffers (`application/x-protobuf`), RFC 7807 `ProblemDetail`, GCP Cloud Logging JSON, OpenTelemetry W3C tracing, Virtual Threads, Lettuce Redis with Jackson 3 serialization, and zero-boilerplate Testcontainers (`@WebIntegrationTest` + `@EnableRedisTest`).
 - **Enforced quality gates:** Spotless, JUnit 6 unit tests, ArchUnit (`CoreArchRules`), Testcontainers `integrationTest`, JaCoCo (`>=80%` line / `>=70%` branch), PITest (`>=60%` mutation), CycloneDX SBOM, and Trivy vulnerability scanning.

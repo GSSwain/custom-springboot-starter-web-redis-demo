@@ -5,7 +5,7 @@ pluginManagement {
         if (!ghUser.isNullOrBlank() && !ghToken.isNullOrBlank()) {
             maven {
                 name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/gsswain/gsswain-springboot-starters")
+                url = uri("https://maven.pkg.github.com/gsswain/custom-springboot-starters")
                 credentials {
                     username = ghUser
                     password = ghToken
@@ -26,7 +26,7 @@ dependencyResolutionManagement {
         if (!ghUser.isNullOrBlank() && !ghToken.isNullOrBlank()) {
             maven {
                 name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/gsswain/gsswain-springboot-starters")
+                url = uri("https://maven.pkg.github.com/gsswain/custom-springboot-starters")
                 credentials {
                     username = ghUser
                     password = ghToken
