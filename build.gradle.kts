@@ -1,6 +1,6 @@
 plugins {
     // ONE single version controls Spring Boot, BOM, Protobuf, quality gates, and every starter:
-    id("io.github.gsswain.starters.spring-boot-app") version "4.2.0.15.20261214"
+    id("io.github.gsswain.starters.spring-boot-app") version "4.2.1.18.20261230"
 }
 
 group = "io.github.gsswain.demo"
